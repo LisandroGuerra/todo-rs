@@ -165,7 +165,7 @@ No `src/main.rs` do seu projeto `todo`:
 4. Rode `cargo fmt` e `cargo clippy`. Não deve sobrar nenhum aviso.
 
 <details>
-<summary>Dica 1: como escolher entre <code>x</code> e espaço</summary>
+<summary>Dica 1: como escolher entre “x” e espaço</summary>
 
 Use um `if` que produz um valor, como no `situacao` da seção 3.
 </details>

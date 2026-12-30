@@ -127,6 +127,12 @@ O commit fica **só no seu computador**. Se o projeto estiver ligado a um reposi
 4. O `Cargo.lock` apareceu depois da primeira compilação. Ele deve ir para o git?
 
 <details>
+<summary>Exercício 3: meu editor alinha sozinho ao salvar</summary>
+
+Ele está rodando o mesmo formatador do `cargo fmt`, o `rustfmt`. Para ver o comando agir, desligue a formatação automática durante o exercício.
+</details>
+
+<details>
 <summary>Resposta do exercício 4</summary>
 
 Sim. Ele registra a versão exata de cada dependência, para que todos compilem o mesmo programa. Já a pasta `target/` fica de fora, porque pode ser gerada de novo.
