@@ -112,7 +112,7 @@ O commit fica **só no seu computador**. Se o projeto estiver ligado a um reposi
 2. Faça o programa mostrar exatamente:
 
    ```text
-   Lista de tarefas
+   Lista de Tarefas
    ================
    ```
 

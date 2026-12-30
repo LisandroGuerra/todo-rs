@@ -156,7 +156,7 @@ No `src/main.rs` do seu projeto `todo`:
 3. Mostre a tarefa, marque-a como concluída e mostre de novo. A saída deve ser:
 
    ```text
-   Lista de tarefas
+   Lista de Tarefas
    ================
    [ ] 1: Estudar Rust
    [x] 1: Estudar Rust
