@@ -4,6 +4,8 @@
 
 Os exemplos da aula falam de **livros**. Na prática, você aplica as mesmas ideias às **tarefas**.
 
+Para testar um exemplo curto, coloque-o dentro de `fn main() { ... }` no seu `src/main.rs` e rode `cargo run`. Antes da prática, volte o arquivo ao que era.
+
 ## 1. Variáveis
 
 ```rust
@@ -64,8 +66,16 @@ let inicial: char = 'D';
 ## 3. `if` produz um valor
 
 ```rust
+let lido = true;
 let situacao = if lido { "lido" } else { "na fila" };
+println!("Dom Casmurro: {situacao}");
 ```
+
+```text
+Dom Casmurro: lido
+```
+
+Se `lido` for `true`, `situacao` recebe `"lido"`. Se for `false`, recebe `"na fila"`.
 
 Os dois lados precisam ter o mesmo tipo, e não há ponto e vírgula dentro das chaves.
 
@@ -105,6 +115,23 @@ O significado completo de "ser dona" e do `&` é o tema do módulo 3. Até lá, 
 
 ## 5. Funções
 
+Uma função dá nome a um trecho de código, para usá-lo várias vezes. Veja a mesma tarefa feita sem função e depois com ela.
+
+**Sem função**, tudo fica dentro de `main`:
+
+```rust
+fn main() {
+    let titulo = String::from("Dom Casmurro");
+    let paginas: u32 = 256;
+    let lido = true;
+
+    let situacao = if lido { "lido" } else { "na fila" };
+    println!("{titulo} ({paginas} páginas): {situacao}");
+}
+```
+
+**Com função**, a parte que monta o texto sai de `main`:
+
 ```rust
 fn descrever_livro(titulo: &str, paginas: u32, lido: bool) -> String {
     let situacao = if lido { "lido" } else { "na fila" };
@@ -113,20 +140,35 @@ fn descrever_livro(titulo: &str, paginas: u32, lido: bool) -> String {
 
 fn main() {
     let titulo = String::from("Dom Casmurro");
-    println!("{}", descrever_livro(&titulo, 256, true));
+    let paginas: u32 = 256;
+    let lido = true;
+
+    println!("{}", descrever_livro(&titulo, paginas, lido));
 }
 ```
+
+Os dois programas mostram a mesma coisa:
 
 ```text
 Dom Casmurro (256 páginas): lido
 ```
 
-- Os parâmetros sempre têm o tipo escrito. O tipo devolvido vem depois de `->`.
-- `format!` funciona como `println!`, mas devolve uma `String` em vez de mostrá-la na tela.
-- A última linha **não tem ponto e vírgula**: ela é o valor devolvido.
-- Dentro de `{}` no texto só cabem nomes de variáveis. Para mostrar o resultado de uma chamada, deixe `{}` vazio e passe o valor depois da vírgula.
+O que mudou de um para o outro:
 
-Um ponto e vírgula a mais no final muda o significado:
+1. **A função fica fora de `main`**, antes ou depois dela. A ordem não importa.
+2. **A primeira linha é a assinatura.** Ela diz o nome, o que a função recebe e o que devolve:
+
+   ```text
+   fn descrever_livro(titulo: &str, paginas: u32, lido: bool) -> String
+      nome            o que recebe, cada um com seu tipo         o que devolve
+   ```
+
+3. **`println!` virou `format!`.** Os dois montam o texto do mesmo jeito, mas `println!` o mostra na tela, e `format!` o devolve como `String`.
+4. **A última linha da função não tem ponto e vírgula.** É assim que se diz "este é o valor devolvido".
+5. **`main` chama a função** pelo nome, passando os valores na mesma ordem da assinatura. `titulo` vai com `&` porque é uma `String` e a função recebe `&str`.
+6. **`println!("{}", ...)`** mostra o que a função devolveu. Dentro das chaves só cabem nomes de variáveis. Para uma chamada de função, deixe `{}` vazio e escreva a chamada depois da vírgula.
+
+Se você puser ponto e vírgula no final, a função deixa de devolver o valor:
 
 ```text
 error[E0308]: mismatched types
@@ -140,68 +182,187 @@ error[E0308]: mismatched types
   |          - help: remove this semicolon to return this value
 ```
 
-O `()` significa "nenhum valor". Com o `;`, a linha é executada, mas o resultado é descartado.
+O `()` significa "nenhum valor".
 
 ## Prática
 
-No `src/main.rs` do seu projeto `todo`:
+Você vai fazer com uma tarefa o mesmo caminho que a seção 5 fez com um livro: primeiro tudo em `main`, depois com uma função. São cinco passos. **Rode `cargo run` ao fim de cada um** e só avance quando a saída bater.
 
-1. Em `main`, crie as variáveis de uma tarefa: `id` (`u32`), `titulo` (`String`) e `concluida` (`bool`, começando em `false`).
-2. Escreva a função abaixo, que devolve a tarefa formatada:
+O ponto de partida é o `src/main.rs` do módulo 0:
+
+```rust
+fn main() {
+    println!("Lista de Tarefas");
+    println!("================");
+}
+```
+
+### Passo 1: mostrar o título
+
+Dentro de `main`, abaixo dos dois `println!`:
+
+1. Crie a variável `titulo`, uma `String` com o texto `Estudar Rust`. (Seção 4)
+2. Mostre-a com `println!`. (Seção 1)
+
+```text
+Lista de Tarefas
+================
+Estudar Rust
+```
+
+### Passo 2: mostrar o número
+
+1. Acima de `titulo`, crie a variável `id`, do tipo `u32`, com o valor `1`. (Seção 2)
+2. Mude o `println!` do título para mostrar o número, dois-pontos, um espaço e o título.
+
+```text
+Lista de Tarefas
+================
+1: Estudar Rust
+```
+
+### Passo 3: mostrar se está concluída
+
+1. Abaixo de `titulo`, crie a variável `concluida` com o valor `false`.
+2. Abaixo dela, crie a variável `marca` usando um `if`: ela vale `"x"` se `concluida` for verdadeira e `" "` (um espaço entre aspas) se não for. O modelo é a variável `situacao`. (Seção 3)
+3. Mude o `println!` para começar com `[{marca}]`. Os colchetes são texto comum.
+
+```text
+Lista de Tarefas
+================
+[ ] 1: Estudar Rust
+```
+
+Troque `false` por `true` e rode de novo: deve aparecer `[x]`. Depois volte para `false`.
+
+### Passo 4: criar a função
+
+A saída não muda neste passo, só a organização do código. O modelo é a comparação "sem função" e "com função" da seção 5.
+
+1. **Fora** de `main`, acima dela, copie este esqueleto:
 
    ```rust
-   fn formatar_tarefa(id: u32, titulo: &str, concluida: bool) -> String
+   fn formatar_tarefa(id: u32, titulo: &str, concluida: bool) -> String {
+       // primeiro: a linha que cria `marca`
+       // depois: o texto montado com `format!`, sem ponto e vírgula no final
+   }
    ```
 
-3. Mostre a tarefa, marque-a como concluída e mostre de novo. A saída deve ser:
+2. Recorte de `main` a linha que cria `marca` e cole-a no lugar do primeiro comentário.
+3. No lugar do segundo comentário, escreva o mesmo texto do seu `println!`, agora com `format!` e sem `;`.
+4. Em `main`, troque o `println!` da tarefa por um que mostre o resultado de `formatar_tarefa`, passando `id`, `titulo` e `concluida`. Lembre-se do `&` em `titulo`.
+
+### Passo 5: concluir a tarefa
+
+Neste passo o programa vai **parar de compilar por um momento**. É de propósito: você vai encontrar um erro e corrigi-lo com a ajuda do compilador.
+
+Confira antes se `concluida` começa em `false`.
+
+1. No fim de `main`, depois do `println!` da tarefa, acrescente uma linha que muda `concluida` para `true`. Não escreva `let`: a variável já existe.
+2. Abaixo dessa linha nova, repita o `println!` da tarefa, igual ao primeiro.
+3. Rode `cargo run`. Em vez da saída, aparece este erro:
 
    ```text
-   Lista de Tarefas
-   ================
-   [ ] 1: Estudar Rust
-   [x] 1: Estudar Rust
+   error[E0384]: cannot assign twice to immutable variable `concluida`
    ```
 
-4. Rode `cargo fmt` e `cargo clippy`. Não deve sobrar nenhum aviso.
+   Ele diz que `concluida` não pode mudar de valor, porque foi criada sem permissão para isso.
 
-<details>
-<summary>Dica 1: como escolher entre “x” e espaço</summary>
+4. Corrija a linha em que `concluida` **é criada**, e não a linha apontada pelos `^^^`. A parte `help:` do erro mostra o que acrescentar. É o mesmo caso de `paginas_lidas`, na seção 1.
+5. Rode de novo. Agora a saída deve ser:
 
-Use um `if` que produz um valor, como no `situacao` da seção 3.
-</details>
+```text
+Lista de Tarefas
+================
+[ ] 1: Estudar Rust
+[x] 1: Estudar Rust
+```
 
-<details>
-<summary>Dica 2: erro ao passar o título para a função</summary>
+Para terminar, rode `cargo fmt` e `cargo clippy`. Não deve sobrar nenhum aviso.
 
-`titulo` é `String`, mas a função recebe `&str`. Veja como converter na seção 4.
-</details>
+### Se travar
+
+| O compilador diz | Verifique |
+|---|---|
+| `expected &str, found String` | Faltou o `&` antes de `titulo` na chamada da função |
+| `expected String, found ()` | Sobrou um `;` no fim da linha do `format!` |
+| `cannot find value marca in this scope` | `marca` foi criada em uma função e usada em outra. No passo 4, ela só existe dentro de `formatar_tarefa` |
+| `cannot assign twice to immutable variable` | Faltou `mut` na criação da variável |
+
+Quando terminar, compare com a [solução da prática](solucao.md). Seu código não precisa ser idêntico.
 
 ## Exercícios
 
-1. **Separar responsabilidades.** Crie `fn marcador(concluida: bool) -> char` e use-a dentro de `formatar_tarefa`.
-2. **Prioridade.** Acrescente uma prioridade do tipo `u8` à tarefa e mostre-a no final: `[ ] 1: Estudar Rust (prioridade 2)`. O que acontece se você tentar o valor `300`?
-3. **Tamanho de texto.** Compare `"ação".len()` com `"ação".chars().count()`. Por que os números são diferentes?
+Continue no mesmo `src/main.rs`.
 
-<details>
-<summary>Resposta do exercício 3</summary>
+### Exercício 1: uma função para a marca
 
-`len()` conta **bytes** e devolve 6. `chars().count()` conta **caracteres** e devolve 4. O Rust guarda textos em UTF-8, onde `ç` e `ã` ocupam 2 bytes cada.
-</details>
+Hoje `formatar_tarefa` faz duas coisas: escolhe a marca e monta o texto. Separe a primeira em outra função.
+
+1. Crie, fora de `main`, a função `fn marcador(concluida: bool) -> char`.
+2. Dentro dela, ponha só o `if`. Como o tipo devolvido é `char`, use aspas simples: `'x'` e `' '`.
+3. Em `formatar_tarefa`, a variável `marca` passa a receber o resultado de `marcador(concluida)`.
+
+A saída do programa continua igual.
+
+### Exercício 2: prioridade
+
+Faça a tarefa mostrar também uma prioridade:
+
+```text
+[ ] 1: Estudar Rust (prioridade 2)
+[x] 1: Estudar Rust (prioridade 2)
+```
+
+São quatro mudanças:
+
+1. Em `main`, crie a variável `prioridade`, do tipo `u8`, com o valor `2`.
+2. Na assinatura de `formatar_tarefa`, acrescente um quarto parâmetro para ela.
+3. No `format!`, acrescente o trecho novo do texto.
+4. Nas duas chamadas, passe `prioridade` como quarto valor.
+
+Depois, troque o `2` por `300` e leia o erro. Qual é o maior valor que cabe em um `u8`?
+
+### Exercício 3: o tamanho de um texto
+
+Acrescente estas linhas no fim de `main` e rode:
+
+```rust
+println!("{}", "ação".len());
+println!("{}", "ação".chars().count());
+```
+
+A palavra tem 4 letras. O que cada linha está contando? Apague as duas linhas depois.
 
 ## Desafio
 
-Escreva `fn encurtar(titulo: &str, limite: usize) -> String`. Se o título tiver mais caracteres que o limite, ela devolve só os primeiros, seguidos de `...`. Caso contrário, devolve o título inteiro.
+O desafio é opcional e usa um recurso novo, explicado aqui. O módulo 2 não depende dele.
+
+Crie uma função que corta títulos longos demais:
+
+```rust
+fn encurtar(titulo: &str, limite: usize) -> String
+```
 
 | Chamada | Resultado |
 |---|---|
 | `encurtar("Estudar ownership em Rust", 20)` | `Estudar ownership em...` |
 | `encurtar("Revisão", 7)` | `Revisão` |
 
-<details>
-<summary>Dica</summary>
+Peças de que você precisa:
 
-`titulo.chars().take(5)` percorre os 5 primeiros caracteres, e `.collect()` pode juntá-los em uma `String`: `let inicio: String = titulo.chars().take(5).collect();`
-</details>
+- `titulo.chars().count()` dá o número de caracteres do título.
+- `if a <= b { ... } else { ... }` compara dois números. Cada lado do `if` deve terminar com uma `String`, sem `;`.
+- `titulo.to_string()` transforma o título inteiro em `String`.
+- Esta linha guarda em `inicio` os 5 primeiros caracteres:
+
+  ```rust
+  let inicio: String = titulo.chars().take(5).collect();
+  ```
+
+Para testar, mostre o resultado das duas chamadas da tabela com `println!("{}", ...)`.
+
+As respostas estão na [solução dos exercícios](solucao-exercicios.md).
 
 ## Confira se você sabe
 
@@ -210,3 +371,5 @@ Escreva `fn encurtar(titulo: &str, limite: usize) -> String`. Se o título tiver
 - [ ] O que muda em uma função quando a última linha termina com `;`?
 
 **Anterior:** [Módulo 0: Preparação](../00-preparacao/README.md)
+
+**Próximo:** Módulo 2: Várias tarefas (em construção)
