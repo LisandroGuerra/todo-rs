@@ -16,7 +16,7 @@ Para quem já programou um pouco em qualquer linguagem e sabe usar o terminal. N
 |---|---|---|
 | [0](curso/00-preparacao/README.md) | Projeto criado e rodando | cargo, clippy, rustfmt |
 | [1](curso/01-primeira-tarefa/README.md) | Uma tarefa na tela | variáveis, tipos, `String` e `&str`, funções |
-| 2 | Várias tarefas | `struct`, `Vec`, `impl` |
+| [2](curso/02-varias-tarefas/README.md) | Várias tarefas | `struct`, `Vec`, `impl` |
 | 3 | Adicionar, concluir e remover | ownership, borrowing, `&mut` |
 | 4 | Comandos no terminal | `enum`, `match`, `Option` |
 | 5 | Erros tratados | `Result`, `?`, erros próprios |
