@@ -48,6 +48,8 @@ Com `300`, o compilador responde `literal out of range for u8`. Um `u8` vai de 0
 
 ## Desafio
 
+A função `encurtar` e o uso dela em `formatar_tarefa`. O resto do arquivo não muda:
+
 ```rust
 fn encurtar(titulo: &str, limite: usize) -> String {
     if titulo.chars().count() <= limite {
@@ -56,6 +58,12 @@ fn encurtar(titulo: &str, limite: usize) -> String {
         let inicio: String = titulo.chars().take(limite).collect();
         format!("{inicio}...")
     }
+}
+
+fn formatar_tarefa(id: u32, titulo: &str, concluida: bool, prioridade: u8) -> String {
+    let marca = marcador(concluida);
+    let titulo_curto = encurtar(titulo, 20);
+    format!("[{marca}] {id}: {titulo_curto} (prioridade {prioridade})")
 }
 ```
 

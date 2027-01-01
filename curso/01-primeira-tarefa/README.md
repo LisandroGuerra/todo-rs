@@ -334,33 +334,236 @@ println!("{}", "ação".chars().count());
 
 A palavra tem 4 letras. O que cada linha está contando? Apague as duas linhas depois.
 
-## Desafio
+## Desafio: cortar títulos longos
 
-O desafio é opcional e usa um recurso novo, explicado aqui. O módulo 2 não depende dele.
+Opcional. O módulo 2 não depende dele.
 
-Crie uma função que corta títulos longos demais:
+Um título muito comprido atrapalha a leitura da lista. Você vai criar a função `encurtar`, que recebe um título e um limite de caracteres:
+
+- Se o título **cabe** no limite, ela o devolve inteiro.
+- Se **não cabe**, ela devolve só o começo, seguido de `...`.
+
+### Etapa 1: a função mais simples possível
+
+Comece com uma versão que ainda não corta nada.
+
+1. Fora de `main`, crie a função:
+
+   ```rust
+   fn encurtar(titulo: &str, limite: usize) -> String {
+       titulo.to_string()
+   }
+   ```
+
+   `to_string()` transforma o `&str` recebido na `String` que a função deve devolver.
+
+2. No fim de `main`, acrescente duas linhas de teste:
+
+   ```rust
+   println!("{}", encurtar("Revisão", 7));
+   println!("{}", encurtar("Estudar ownership em Rust", 20));
+   ```
+
+3. Rode. Abaixo das tarefas, os dois títulos aparecem inteiros:
+
+   ```text
+   Revisão
+   Estudar ownership em Rust
+   ```
+
+   O aviso `unused variable: limite` é esperado, porque a função ainda não usa o limite.
+
+### Antes da etapa 2: `chars`, `take` e `collect`
+
+Para pegar o começo de um texto, você vai usar três operações em sequência. Veja com o título de um livro:
 
 ```rust
-fn encurtar(titulo: &str, limite: usize) -> String
+let titulo = "Dom Casmurro";
+let inicio: String = titulo.chars().take(3).collect();
+println!("{inicio}");
 ```
 
-| Chamada | Resultado |
-|---|---|
-| `encurtar("Estudar ownership em Rust", 20)` | `Estudar ownership em...` |
-| `encurtar("Revisão", 7)` | `Revisão` |
+```text
+Dom
+```
 
-Peças de que você precisa:
+| Parte | O que faz | O que temos depois dela |
+|---|---|---|
+| `titulo.chars()` | Separa o texto em caracteres | `D`, `o`, `m`, espaço, `C`, `a`... |
+| `.take(3)` | Deixa passar só os 3 primeiros | `D`, `o`, `m` |
+| `.collect()` | Junta o que passou em um valor só | `"Dom"` |
 
-- `titulo.chars().count()` dá o número de caracteres do título.
-- `if a <= b { ... } else { ... }` compara dois números. Cada lado do `if` deve terminar com uma `String`, sem `;`.
-- `titulo.to_string()` transforma o título inteiro em `String`.
-- Esta linha guarda em `inicio` os 5 primeiros caracteres:
+Pense em uma esteira: `chars` põe as letras na esteira, uma a uma. `take` deixa passar só as primeiras. `collect` fica no fim, com a caixa que recebe o que chegou.
 
-  ```rust
-  let inicio: String = titulo.chars().take(5).collect();
-  ```
+- **O tipo `String` precisa estar escrito** em `let inicio: String`. O `collect` sabe montar vários tipos de valor, e é assim que você diz qual quer.
+- **Se o texto for menor que o número do `take`**, não há erro: passam todos os caracteres.
 
-Para testar, mostre o resultado das duas chamadas da tabela com `println!("{}", ...)`.
+Essa esteira se chama **iterador** e é o tema do módulo 8. Por enquanto, basta saber usar esta linha.
+
+### Etapa 2: cortar sempre
+
+Agora troque o conteúdo da função por uma versão que corta qualquer título.
+
+1. Apague `titulo.to_string()` e escreva no lugar:
+
+   ```rust
+   let inicio: String = titulo.chars().take(5).collect();
+   ```
+
+   É a mesma linha do exemplo do livro, com outro número. **Ainda não rode:** ela só guarda o começo do título em `inicio`. Falta devolvê-lo.
+
+2. Na linha de baixo, devolva `inicio` seguido de três pontos. Use `format!`, sem `;` no final.
+3. Rode. Os dois títulos são cortados em 5 caracteres, porque o número está fixo:
+
+   ```text
+   Revis...
+   Estud...
+   ```
+
+   O aviso `unused variable: limite` continua, porque o limite ainda não é usado.
+
+4. Troque o `5` por `limite` e rode de novo. Agora cada chamada corta no limite que recebeu, 7 e 20, e o aviso some:
+
+   ```text
+   Revisão...
+   Estudar ownership em...
+   ```
+
+O segundo título ficou certo. O primeiro não: ele cabe no limite e não deveria ganhar `...`.
+
+### Etapa 3: cortar só quando precisa
+
+Até aqui você escreveu dois comportamentos, um em cada etapa:
+
+- **Etapa 1:** devolver o título inteiro.
+- **Etapa 2:** devolver o começo com `...`.
+
+Agora a função vai ter os dois e escolher um deles a cada chamada. Para escolher, ela compara o tamanho do título com o limite:
+
+| Título | Tamanho | Limite | Cabe? | Devolve |
+|---|---|---|---|---|
+| `Revisão` | 7 | 7 | sim | o título inteiro |
+| `Estudar ownership em Rust` | 25 | 20 | não | o começo com `...` |
+
+**Um exemplo com livros.** Esta função também escolhe entre dois textos:
+
+```rust
+fn descrever_tamanho(paginas: u32, limite: u32) -> String {
+    if paginas <= limite {
+        "livro curto".to_string()
+    } else {
+        let sobra = paginas - limite;
+        format!("livro longo, passa {sobra} páginas")
+    }
+}
+```
+
+- `<=` significa "menor ou igual".
+- Só um dos dois blocos é executado.
+- Um bloco pode ter várias linhas, como o do `else`. A **última**, sem `;`, é o valor devolvido.
+
+**Agora, a sua função.** Ela está assim, com as duas linhas da etapa 2:
+
+```text
+fn encurtar(titulo: &str, limite: usize) -> String {
+    linha do let inicio
+    linha do format!
+}
+```
+
+1. **Acima** da linha do `let inicio`, acrescente estas três:
+
+   ```rust
+   if titulo.chars().count() <= limite {
+       titulo.to_string()
+   } else {
+   ```
+
+   A primeira pergunta se o título cabe. A segunda é a resposta para "sim", igual à etapa 1.
+
+2. **Abaixo** da linha do `format!`, acrescente um `}` para fechar o `else`. As suas duas linhas ficam dentro dele, sem nenhuma alteração: são a resposta para "não".
+
+3. Confira a forma final:
+
+   ```text
+   fn encurtar(titulo: &str, limite: usize) -> String {
+       if o título cabe no limite {
+           título inteiro
+       } else {
+           linha do let inicio
+           linha do format!
+       }
+   }
+   ```
+
+4. Rode. `Revisão` perdeu o `...`, e o outro título continua cortado:
+
+   ```text
+   Revisão
+   Estudar ownership em...
+   ```
+
+**Por que `to_string()` em um lado e `format!` no outro?** Os dois devolvem uma `String`, mas servem para coisas diferentes:
+
+| Use | Quando | Exemplo |
+|---|---|---|
+| `titulo.to_string()` | O texto já está pronto, e você só precisa convertê-lo de `&str` para `String` | `Revisão` |
+| `format!("{inicio}...")` | Você precisa montar um texto novo, juntando partes | `Estudar ownership em` + `...` |
+
+`format!("{titulo}")` também funciona e dá o mesmo resultado, mas não há nada para montar. O `cargo clippy` avisa nesse caso com `useless use of format!` (uso desnecessário) e sugere o `to_string()`.
+
+E por que não devolver só `titulo`? Porque ele é um `&str`, e a assinatura promete uma `String`. O compilador recusaria com `expected String, found &str`.
+
+### Etapa 4: usar na lista
+
+A função `encurtar` está pronta, mas só as linhas de teste a usam. Agora a lista vai usá-la: quem monta o texto da tarefa é `formatar_tarefa`, então é ela que deve encurtar o título.
+
+O caminho do título passa a ser este:
+
+```text
+main  →  formatar_tarefa  →  encurtar
+         (monta o texto)     (corta, se precisar)
+```
+
+1. Em `main`, apague as duas linhas de teste, as que chamam `encurtar`. As duas que mostram a tarefa ficam.
+
+2. Em `formatar_tarefa`, logo abaixo da linha do `let marca`, acrescente:
+
+   ```rust
+   let titulo_curto = encurtar(titulo, 20);
+   ```
+
+   É a mesma ideia da linha de cima: chamar uma função e guardar o que ela devolve. O `20` é o limite de caracteres da lista. Aqui `titulo` vai **sem** `&`, porque dentro desta função ele já é um `&str`, como mostra a assinatura.
+
+3. Na linha do `format!`, troque `{titulo}` por `{titulo_curto}`. O resto do texto não muda.
+
+4. Rode. A saída é a de antes, porque `Estudar Rust` tem 12 caracteres e cabe no limite:
+
+   ```text
+   Lista de Tarefas
+   ================
+   [ ] 1: Estudar Rust (prioridade 2)
+   [x] 1: Estudar Rust (prioridade 2)
+   ```
+
+5. Para ver o corte funcionando, mude o título em `main`, só o texto entre aspas:
+
+   ```rust
+   let titulo = String::from("Estudar ownership em Rust");
+   ```
+
+   Rode de novo:
+
+   ```text
+   Lista de Tarefas
+   ================
+   [ ] 1: Estudar ownership em... (prioridade 2)
+   [x] 1: Estudar ownership em... (prioridade 2)
+   ```
+
+6. Volte o título para `Estudar Rust`. Depois rode `cargo fmt` e `cargo clippy`: não deve sobrar nenhum aviso.
+
+Se aparecer `function encurtar is never used`, faltou o item 2: a função existe, mas ninguém a chama.
 
 As respostas estão na [solução dos exercícios](solucao-exercicios.md).
 
@@ -372,4 +575,4 @@ As respostas estão na [solução dos exercícios](solucao-exercicios.md).
 
 **Anterior:** [Módulo 0: Preparação](../00-preparacao/README.md)
 
-**Próximo:** Módulo 2: Várias tarefas (em construção)
+**Próximo:** [Módulo 2: Várias tarefas](../02-varias-tarefas/README.md)
